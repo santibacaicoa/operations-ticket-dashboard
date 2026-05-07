@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operations Ticket Dashboard</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Operations Support</p>
+          <h1>Operations Ticket Dashboard</h1>
+          <p class="subtitle">
+            Track operational issues, process improvements, QA findings, and
+            user support requests.
+          </p>
+        </div>
+      </header>
+
+      <main class="dashboard-layout">
+        <section class="panel form-panel">
+          <div class="panel-header">
+            <h2>Create Ticket</h2>
+            <p>Register a new operational or system-related request.</p>
+          </div>
+
+          <form id="ticketForm" class="ticket-form">
+            <div class="form-group">
+              <label for="ticketTitle">Title</label>
+              <input
+                type="text"
+                id="ticketTitle"
+                placeholder="Example: Payment eligibility issue"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="ticketDescription">Description</label>
+              <textarea
+                id="ticketDescription"
+                rows="4"
+                placeholder="Briefly describe the issue, request, or improvement opportunity."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ticketCategory">Category</label>
+                <select id="ticketCategory" required>
+                  <option value="System Issue">System Issue</option>
+                  <option value="Process Improvement">
+                    Process Improvement
+                  </option>
+                  <option value="QA Finding">QA Finding</option>
+                  <option value="User Request">User Request</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="ticketPriority">Priority</label>
+                <select id="ticketPriority" required>
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ticketStatus">Status</label>
+                <select id="ticketStatus" required>
+                  <option value="Open">Open</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Pending Info">Pending Info</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="assignedTo">Assigned To</label>
+                <input
+                  type="text"
+                  id="assignedTo"
+                  placeholder="Example: Santiago"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="primary-button">Create Ticket</button>
+
+            <p id="formMessage" class="form-message"></p>
+          </form>
+        </section>
+
+        <section class="panel tickets-panel">
+          <div class="panel-header">
+            <h2>Ticket Queue</h2>
+            <p>Monitor status, priority, ownership, and resolution progress.</p>
+          </div>
+
+          <div class="filters">
+            <div class="form-group">
+              <label for="statusFilter">Filter by Status</label>
+              <select id="statusFilter">
+                <option value="All">All</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending Info">Pending Info</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="priorityFilter">Filter by Priority</label>
+              <select id="priorityFilter">
+                <option value="All">All</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="searchInput">Search</label>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by title or description"
+              />
+            </div>
+          </div>
+
+          <button id="exportCsvBtn" class="secondary-button">Export CSV</button>
+
+          <div id="ticketList" class="ticket-list">
+            <div class="empty-state">
+              <h3>No tickets yet</h3>
+              <p>
+                Create your first ticket to start tracking operational requests.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel activity-panel">
+          <div class="panel-header">
+            <h2>Activity Log</h2>
+
+            <p>Track ticket updates, status changes, and operational events.</p>
+          </div>
+
+          <div id="activityList" class="activity-list">
+            <div class="empty-state">
+              <h3>No activity yet</h3>
+
+              <p>Ticket events and updates will appear here.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="bottom-grid"></div>
+
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <span class="metric-label">Total Tickets</span>
+            <strong id="totalTickets">0</strong>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">Open</span>
+            <strong id="openTickets">0</strong>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">In Progress</span>
+            <strong id="inProgressTickets">0</strong>
+          </article>
+
+          <article class="metric-card">
+            <span class="metric-label">Resolved</span>
+            <strong id="resolvedTickets">0</strong>
+          </article>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <h2>Tickets by Status</h2>
+              <p>Operational visibility by current ticket stage.</p>
+            </div>
+
+            <canvas id="statusChart"></canvas>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <h2>Tickets by Priority</h2>
+              <p>Priority distribution across operational requests.</p>
+            </div>
+
+            <canvas id="priorityChart"></canvas>
+          </article>
+        </section>
+      </main>
+    </div>
+    <!-- =========================
+     EDIT MODAL
+========================= -->
+
+    <div id="editModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit Ticket</h2>
+
+          <button id="closeModalBtn" class="close-button">×</button>
+        </div>
+
+        <form id="editTicketForm" class="ticket-form">
+          <input type="hidden" id="editTicketId" />
+
+          <div class="form-group">
+            <label for="editTitle">Title</label>
+
+            <input type="text" id="editTitle" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editDescription">Description</label>
+
+            <textarea id="editDescription" rows="4" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editCategory">Category</label>
+
+              <select id="editCategory">
+                <option value="System Issue">System Issue</option>
+
+                <option value="Process Improvement">Process Improvement</option>
+
+                <option value="QA Finding">QA Finding</option>
+
+                <option value="User Request">User Request</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editPriority">Priority</label>
+
+              <select id="editPriority">
+                <option value="Low">Low</option>
+
+                <option value="Medium">Medium</option>
+
+                <option value="High">High</option>
+
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editStatus">Status</label>
+
+              <select id="editStatus">
+                <option value="Open">Open</option>
+
+                <option value="In Progress">In Progress</option>
+
+                <option value="Pending Info">Pending Info</option>
+
+                <option value="Resolved">Resolved</option>
+
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editAssignedTo"> Assigned To </label>
+
+              <input type="text" id="editAssignedTo" />
+            </div>
+          </div>
+
+          <button type="submit" class="primary-button">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
